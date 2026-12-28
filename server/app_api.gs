@@ -7,7 +7,8 @@ var APP_API_ALLOW = ['whoami', 'logout', 'changePassword',
   'getMyTasks', 'setTaskDone', 'getSchoolTasks',
   'getSignoff', 'saveSignoff',
   'passAccess', 'getPassStudents', 'savePassCheckin', 'getPassCounsellor',
-  'getBriefs', 'getMyProfile', 'getTimetable', 'getMyGrowth'];
+  'getBriefs', 'getMyProfile', 'getTimetable', 'getMyGrowth',
+  'getWeather', 'getAqaSchedules', 'saveAqaSchedDone'];
 var APP_DEVICE_DAYS = 120;
 
 function doPost(e) {
