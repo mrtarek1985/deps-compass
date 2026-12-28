@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E0A52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compass">
+<title>DePS Compass</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--ink:#1E0A52;--purp:#5B21B6;--pink:#EC4899;--bg:#F6F3FD;--card:#fff;--line:#E7E1F7;--mute:#6B6390;--ok:#0E9F8A;--warn:#D97706;--bad:#DC2626;--blue:#2563EB;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(var(--safe-t) + 14px) 18px 14px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:20px;margin:0;font-weight:700;flex:1;letter-spacing:.2px}
+.top .sub{font-size:12px;opacity:.75;font-weight:500}
+.av{width:36px;height:36px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+main{padding:16px 16px calc(96px + var(--safe-b))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + var(--safe-b))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);padding:6px 0;border-radius:12px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--purp)}
+.tabs button .dot{position:absolute;margin-left:18px;margin-top:-2px;min-width:16px;height:16px;border-radius:8px;background:var(--pink);color:#fff;font-size:10px;line-height:16px;padding:0 4px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(30,10,82,.06);margin-bottom:12px}
+.hero{background:var(--purp);color:#fff;border-radius:22px;padding:20px;margin-bottom:14px}
+.hero h2{margin:0 0 4px;font-size:24px}
+.hero p{margin:0;opacity:.85;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.13);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:12px;opacity:.85}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:20px 4px 10px}
+.task{display:flex;gap:12px;align-items:flex-start}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid #C9BFEA;flex:none;display:grid;place-items:center;margin-top:1px;transition:.15s}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.chk.on::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.task .t{flex:1;min-width:0}
+.task .t b{display:block;font-weight:600;font-size:15px}
+.task.done .t b{color:var(--mute);text-decoration:line-through}
+.meta{font-size:12.5px;color:var(--mute);margin-top:2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EEE9FB;color:var(--purp)}
+.pill.bad{background:#FDE8E8;color:var(--bad)}.pill.ok{background:#DCF5F0;color:var(--ok)}.pill.warn{background:#FEF3C7;color:#92400E}.pill.blue{background:#DBEAFE;color:var(--blue)}
+.seg{display:flex;background:#EAE4F8;border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;padding:9px 6px;border-radius:11px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;font-weight:700;font-size:14px;background:var(--purp);color:#fff}
+.btn.ghost{background:#EEE9FB;color:var(--purp)}.btn.ok{background:var(--ok)}.btn.warn{background:#F59E0B;color:#fff}.btn.sm{padding:8px 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.full{width:100%}
+.empty{text-align:center;color:var(--mute);padding:36px 12px;font-size:15px}
+.err{background:#FDE8E8;color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.skel{height:72px;border-radius:18px;background:linear-gradient(90deg,#EEE9FB,#F7F4FE,#EEE9FB);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:12px}
+@keyframes sk{to{background-position:-200% 0}}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:16px}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
+.rate button{padding:12px 0;border-radius:12px;background:#F1EDFB;font-weight:800;font-size:16px}
+.rate button.on{color:#fff}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px;font-size:16px;resize:vertical}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(20,5,63,.45);display:flex;align-items:flex-end}
+.sheet .in{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#DDD5F2;margin:0 auto 14px}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.login{min-height:100vh;background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + var(--safe-b))}
+.login .logo{width:76px;height:76px;border-radius:22px;margin-bottom:22px}
+.login h1{font-size:30px;margin:0 0 4px}
+.login p{opacity:.75;margin:0 0 28px}
+.login input{width:100%;padding:15px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:16px;margin-bottom:12px}
+.login input::placeholder{color:rgba(255,255,255,.5)}
+.login .btn{width:100%;padding:15px;background:var(--pink);font-size:16px;margin-top:6px}
+.login .err{background:rgba(220,38,38,.18);color:#FECACA}
+.link{color:var(--purp);font-weight:700}
+.bar{height:8px;border-radius:4px;background:#EEE9FB;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.stu{display:flex;gap:12px;align-items:center}
+.ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#EEE9FB;color:var(--purp);font-weight:800;flex:none}
+.dots{display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#E5E0F5}
+.menu .card{display:flex;align-items:center;gap:12px;font-weight:600}
+.menu .card span{flex:1}
+.offline{background:#FEF3C7;color:#92400E;text-align:center;font-size:13px;padding:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+(function () {
+'use strict';
+var API = window.COMPASS_API, WEB = window.COMPASS_WEB;
+var S = { token: null, user: null, key: null, tab: 'home', data: {}, f: {} };
+var RL = [['e', 'Engagement'], ['h', 'Homework & classwork'], ['c', 'Confidence'], ['a', 'Attendance & punctuality']];
+var RC = ['', '#E5484D', '#F5A524', '#12B5A0', '#3B82F6'];
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var store = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('cpa.' + k)); if (v === null) localStorage.removeItem('cpa.' + k); else localStorage.setItem('cpa.' + k, JSON.stringify(v)); } catch (e) { return null; } };
+function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+function d8(iso, long) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); if (p.length < 3) return iso; return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }); }
+function ini(n) { var p = String(n || '?').trim().split(/\s+/); return (((p[0] || '')[0] || '') + ((p[1] || '')[0] || '')).toUpperCase(); }
+function first(n) { return String(n || '').split(' ')[0]; }
+
+/* ---------- talking to Compass ---------- */
+function post(body) {
+  if (!API) return Promise.reject(new Error('The app is not connected to Compass yet.'));
+  return fetch(API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('Compass did not answer (' + r.status + ').'); return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.err || 'Something went wrong.'); return j.res; },
+      function (e) { if (!navigator.onLine) throw new Error('You are offline. Check your connection.'); throw e; });
+}
+function resume() {
+  return post({ fn: 'appResume', key: S.key }).then(function (r) { S.token = r.token; S.user = r.user; store('user', r.user); return r; });
+}
+function call(fn) {
+  var args = [].slice.call(arguments, 1);
+  var go = function () { return post({ fn: fn, token: S.token, args: args }); };
+  var p = S.token ? go() : resume().then(go);
+  return p.catch(function (e) {
+    if (!/SESSION/.test(e.message)) throw e;
+    return resume().then(go).catch(function (e2) { if (/SESSION/.test(e2.message)) { signOut(true); throw new Error('Please sign in again.'); } throw e2; });
+  });
+}
+function cached(name, fn) {
+  var c = store('c.' + name);
+  if (c && !S.data[name]) S.data[name] = c;
+  return call(fn).then(function (d) { S.data[name] = d; store('c.' + name, d); return d; });
+}
+
+/* ---------- sign in ---------- */
+function drawLogin(msg) {
+  document.body.style.background = '#1E0A52';
+  $('#app').innerHTML = '<form class="login" id="lf"><img class="logo" src="icons/icon-192.png" alt=""><h1>DePS Compass</h1><p>Sign in with your Compass email and password.</p>' +
+    (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<input id="le" type="email" autocomplete="username" placeholder="name@deiraprivateschool.ae" value="' + esc(store('email') || '') + '" required>' +
+    '<input id="lp" type="password" autocomplete="current-password" placeholder="Password" required>' +
+    '<button class="btn" id="lb" type="submit">Sign in</button></form>';
+  $('#lf').onsubmit = function (ev) {
+    ev.preventDefault(); var b = $('#lb'); b.disabled = true; b.textContent = 'Checking…';
+    var email = $('#le').value.trim().toLowerCase();
+    post({ fn: 'appLogin', email: email, password: $('#lp').value }).then(function (r) {
+      S.token = r.token; S.user = r.user; S.key = r.key; store('key', r.key); store('user', r.user); store('email', email);
+      document.body.style.background = ''; S.tab = 'home'; shell();
+      if (r.user.mustChange) toast('Please change your password in Compass on a laptop.');
+    }).catch(function (e) { drawLogin(e.message); });
+  };
+}
+function signOut(silent) {
+  if (!silent && S.key) post({ fn: 'appForget', key: S.key }).catch(function () {});
+  var email = store('email');
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('cpa.') === 0) localStorage.removeItem(k); }); } catch (e) {}
+  store('email', email); S.token = S.key = S.user = null; S.data = {};
+  drawLogin();
+}
+
+/* ---------- shell ---------- */
+var IC = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  tasks: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/>',
+  signoff: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/>',
+  pass: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+function svg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>'; }
+function tabsList() {
+  var t = [['home', 'Home'], ['tasks', 'Tasks'], ['signoff', 'Sign-off']];
+  if (!S.pass || S.pass.students) t.push(['pass', 'PASS']);
+  t.push(['more', 'More']);
+  return t;
+}
+function shell() {
+  var u = S.user || {};
+  $('#app').innerHTML = (navigator.onLine ? '' : '<div class="offline">Offline – showing the last saved data</div>') +
+    '<header class="top"><div class="grow"><div class="sub" id="tsub"></div><h1 id="ttl">Compass</h1></div><div class="av" id="av">' + esc(ini(u.name)) + '</div></header>' +
+    '<main id="main"></main><nav class="tabs" id="tabs"></nav>';
+  $('#av').onclick = function () { go('more'); };
+  drawTabs(); go(S.tab);
+  call('getMyProfile').then(function (p) { if (p && p.photo) $('#av').innerHTML = '<img src="' + esc(p.photo) + '" alt="">'; }).catch(function () {});
+  call('passAccess').then(function (a) { S.pass = a; store('pass', a); drawTabs(); }).catch(function () {});
+}
+function drawTabs() {
+  $('#tabs').innerHTML = tabsList().map(function (t) { return '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + svg(t[0]) + t[1] + '</button>'; }).join('');
+  [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.onclick = function () { go(b.dataset.t); }; });
+}
+function go(t) {
+  S.tab = t; drawTabs(); window.scrollTo(0, 0);
+  var titles = { home: 'Compass', tasks: 'My tasks', signoff: 'Signed off', pass: 'My Students PASS', more: 'More' };
+  $('#ttl').textContent = titles[t]; $('#tsub').textContent = t === 'home' ? d8(new Date().toISOString(), true) : 'DePS Compass';
+  ({ home: vHome, tasks: vTasks, signoff: vSign, pass: vPass, more: vMore })[t]();
+}
+function skel(n) { var h = ''; for (var i = 0; i < (n || 3); i++) h += '<div class="skel"></div>'; return h; }
+function errBox(e) { return '<div class="err">' + esc(e.message || e) + '</div>'; }
+function load(name, fn, draw) {
+  var m = $('#main'), tab = S.tab;
+  if (S.data[name] || store('c.' + name)) { S.data[name] = S.data[name] || store('c.' + name); draw(S.data[name]); } else m.innerHTML = skel(4);
+  cached(name, fn).then(function (d) { if (S.tab === tab) draw(d); }).catch(function (e) { if (S.tab !== tab) return; if (S.data[name]) toast(e.message); else m.innerHTML = errBox(e); });
+}
+
+/* ---------- home ---------- */
+function vHome() {
+  var m = $('#main');
+  var draw = function () {
+    var t = S.data.tasks, so = S.data.signoff, u = S.user || {};
+    var open = t ? t.tasks.filter(function (x) { return x.state !== 'done'; }) : [];
+    var over = open.filter(function (x) { return x.state === 'overdue'; }).length;
+    var done = t ? t.tasks.filter(function (x) { return x.state === 'done' && x.week === t.week; }).length : 0;
+    var mine = so ? so.rows.filter(function (r) { return r.mine; })[0] : null;
+    var toTick = so ? so.rows.filter(function (r) { return r.can && !r.mine && !r.done; }).length : 0;
+    var h = '<div class="hero"><h2>Hello ' + esc(first(u.name)) + '</h2><p>' + (t ? 'Week ' + esc(t.week) + (t.holiday ? ' · holiday' : '') : 'Loading your day…') + '</p>' +
+      '<div class="stats"><div class="stat"><b>' + (t ? open.length : '–') + '</b><span>to do</span></div><div class="stat"><b>' + (t ? over : '–') + '</b><span>overdue</span></div><div class="stat"><b>' + (t ? done : '–') + '</b><span>done this week</span></div></div></div>';
+    if (mine) h += '<div class="card row" data-go="signoff"><div class="grow"><b>Your sign-off</b><div class="meta">' + esc(mine.coach) + ' · ' + esc(d8(mine.date)) + ' ' + esc(mine.start) + '</div></div>' + soPill(mine) + '</div>';
+    if (toTick) h += '<div class="card row" data-go="signoff"><div class="grow"><b>' + toTick + ' teacher' + (toTick > 1 ? 's' : '') + ' to sign off</b><div class="meta">You are their coach</div></div><span class="pill warn">Open</span></div>';
+    h += '<h3>Next up</h3>';
+    if (!t) h += skel(2);
+    else if (!open.length) h += '<div class="card empty">All done. Nothing open.</div>';
+    else h += open.sort(byDue).slice(0, 5).map(taskCard).join('') + (open.length > 5 ? '<button class="btn ghost full" data-go="tasks">See all ' + open.length + ' tasks</button>' : '');
+    m.innerHTML = h; bindTasks(); bindGo();
+  };
+  if (!S.data.tasks) S.data.tasks = store('c.tasks');
+  if (!S.data.signoff) S.data.signoff = store('c.signoff');
+  draw();
+  Promise.all([cached('tasks', 'getMyTasks').catch(function (e) { if (!S.data.tasks) throw e; }), cached('signoff', 'getSignoff').catch(function () {})])
+    .then(function () { if (S.tab === 'home') draw(); }).catch(function (e) { if (S.tab === 'home') m.innerHTML = errBox(e); });
+}
+function bindGo() { [].forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { go(b.dataset.go); }; }); }
+
+/* ---------- tasks ---------- */
+function byDue(a, b) { var o = { overdue: 0, open: 1, done: 2 }; return (o[a.state] - o[b.state]) || String(a.due).localeCompare(String(b.due)); }
+function taskCard(x) {
+  var st = x.state === 'overdue' ? '<span class="pill bad">Overdue</span>' : x.state === 'done' ? '<span class="pill ok">Done' + (x.doneOn ? ' ' + esc(d8(x.doneOn)) : '') + '</span>' : '<span class="pill">Due ' + esc(d8(x.due)) + '</span>';
+  return '<div class="card task' + (x.state === 'done' ? ' done' : '') + '"><button class="chk' + (x.state === 'done' ? ' on' : '') + '" data-k="' + esc(x.key) + '" aria-label="Mark done"></button>' +
+    '<div class="t"><b>' + esc(x.task) + '</b><div class="meta">' + st + (x.repeat ? '<span>' + esc(x.repeat) + '</span>' : '') +
+    (x.link ? '<a class="link" href="' + esc(x.link) + '" target="_blank" rel="noopener">Open link</a>' : '') + '</div>' +
+    (x.notes ? '<div class="meta">' + esc(x.notes) + '</div>' : '') + '</div></div>';
+}
+function bindTasks() {
+  [].forEach.call(document.querySelectorAll('.chk[data-k]'), function (b) {
+    b.onclick = function () {
+      var k = b.dataset.k, t = (S.data.tasks.tasks || []).filter(function (x) { return x.key === k; })[0]; if (!t) return;
+      var was = t.state, done = was !== 'done';
+      t.state = done ? 'done' : 'open'; b.classList.toggle('on', done); b.parentNode.classList.toggle('done', done);
+      if (done && navigator.vibrate) navigator.vibrate(15);
+      call('setTaskDone', k, done).then(function (r) { t.state = r.state; t.doneOn = r.doneOn; store('c.tasks', S.data.tasks); toast(done ? 'Done. Saved to Compass.' : 'Opened again.'); if (S.tab === 'tasks' || S.tab === 'home') go(S.tab); })
+        .catch(function (e) { t.state = was; toast(e.message); go(S.tab); });
+    };
+  });
+}
+function vTasks() {
+  S.f.tk = S.f.tk || 'todo';
+  load('tasks', 'getMyTasks', function (d) {
+    var all = d.tasks.slice().sort(byDue);
+    var todo = all.filter(function (x) { return x.state !== 'done'; }), done = all.filter(function (x) { return x.state === 'done'; });
+    var list = S.f.tk === 'todo' ? todo : done;
+    $('#main').innerHTML = '<div class="seg"><button data-f="todo" class="' + (S.f.tk === 'todo' ? 'on' : '') + '">To do (' + todo.length + ')</button><button data-f="done" class="' + (S.f.tk === 'done' ? 'on' : '') + '">Done (' + done.length + ')</button></div>' +
+      (list.length ? list.map(taskCard).join('') : '<div class="card empty">' + (S.f.tk === 'todo' ? 'Nothing to do. Well done!' : 'Nothing done yet.') + '</div>');
+    [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.onclick = function () { S.f.tk = b.dataset.f; vTasks(); }; });
+    bindTasks();
+  });
+}
+
+/* ---------- sign-off ---------- */
+function soPill(r) { return r.done ? '<span class="pill ok">Signed off</span>' : r.fail ? '<span class="pill bad">Not complete</span>' : '<span class="pill">Not yet</span>'; }
+function vSign() {
+  S.f.so = S.f.so || 'mine';
+  load('signoff', 'getSignoff', function (d) {
+    var mine = d.rows.filter(function (r) { return r.mine; });
+    var coach = d.rows.filter(function (r) { return r.can && !r.mine; });
+    var all = d.rows;
+    var h = '';
+    mine.forEach(function (r) {
+      h += '<div class="card"><div class="row"><div class="grow"><b>Your sign-off</b><div class="meta">with ' + esc(r.coach) + ' · ' + esc(d8(r.date)) + ' ' + esc(r.start) + '–' + esc(r.end) + '</div></div>' + soPill(r) + '</div>' +
+        (r.done ? '<div class="meta">Signed by ' + esc(r.by) + ' · ' + esc(r.at) + '</div>' : '') +
+        (r.fail && r.note ? '<div class="err" style="margin:10px 0 0">What is missing: ' + esc(r.note) + '</div>' : '') + '</div>';
+    });
+    var segs = [];
+    if (coach.length) segs.push(['coach', 'My teachers (' + coach.length + ')']);
+    if (d.all) segs.push(['all', 'Whole school']);
+    if (segs.length) {
+      if (S.f.so === 'mine' || !segs.some(function (s) { return s[0] === S.f.so; })) S.f.so = segs[0][0];
+      var list = S.f.so === 'coach' ? coach : all;
+      var ok = list.filter(function (r) { return r.done; }).length, nc = list.filter(function (r) { return r.fail; }).length;
+      h += (segs.length > 1 ? '<div class="seg">' + segs.map(function (s) { return '<button data-f="' + s[0] + '" class="' + (S.f.so === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<h3>' + segs[0][1] + '</h3>');
+      h += '<div class="card"><div class="row"><div class="grow"><b>' + ok + ' of ' + list.length + ' signed off</b><div class="meta">' + nc + ' not complete · ' + (list.length - ok - nc) + ' not seen yet</div></div><b style="font-size:22px">' + (list.length ? Math.round(ok * 100 / list.length) : 0) + '%</b></div><div class="bar"><i style="width:' + (list.length ? ok * 100 / list.length : 0) + '%"></i></div></div>';
+      if (S.f.so === 'all') h += '<input class="search" id="soq" placeholder="Search a teacher or coach" value="' + esc(S.f.soq || '') + '">';
+      var q = (S.f.soq || '').toLowerCase();
+      list.filter(function (r) { return !q || (r.teacher + ' ' + r.coach).toLowerCase().indexOf(q) > -1; })
+        .sort(function (a, b) { return (a.done - b.done) || String(a.date + a.start).localeCompare(b.date + b.start); })
+        .forEach(function (r) {
+          h += '<div class="card"><div class="row"><div class="grow"><b>' + esc(r.teacher) + '</b><div class="meta">' + esc(r.subj) + ' · ' + esc(d8(r.date)) + ' ' + esc(r.start) + (S.f.so === 'all' ? ' · ' + esc(r.coach) : '') + '</div></div>' + soPill(r) + '</div>' +
+            (r.fail && r.note ? '<div class="meta">Missing: ' + esc(r.note) + '</div>' : '') +
+            (r.can ? '<div class="row" style="margin-top:12px;gap:8px"><button class="btn ok sm grow" data-so="' + esc(r.id) + '" data-s="Signed off">Signed off</button><button class="btn warn sm grow" data-so="' + esc(r.id) + '" data-s="Not complete">Not complete</button>' + (r.done || r.fail ? '<button class="btn ghost sm" data-so="' + esc(r.id) + '" data-s="">Clear</button>' : '') + '</div>' : '') + '</div>';
+        });
+    } else if (!mine.length) h += '<div class="card empty">No sign-off meetings for you.</div>';
+    $('#main').innerHTML = h;
+    [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.onclick = function () { S.f.so = b.dataset.f; vSign(); }; });
+    var sq = $('#soq'); if (sq) sq.oninput = function () { S.f.soq = sq.value; clearTimeout(vSign.t); vSign.t = setTimeout(function () { vSign(); var x = $('#soq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); };
+    [].forEach.call(document.querySelectorAll('[data-so]'), function (b) {
+      b.onclick = function () {
+        var r = d.rows.filter(function (x) { return x.id === b.dataset.so; })[0], s = b.dataset.s;
+        if (s === 'Not complete') return soNote(r);
+        saveSo(r, s, '');
+      };
+    });
+  });
+}
+function soNote(r) {
+  sheet('<h2>Not complete</h2><div class="meta" style="margin-bottom:12px">' + esc(r.teacher) + ' will see this note.</div><div class="lbl">What is missing? (optional)</div><textarea id="son">' + esc(r.note || '') + '</textarea><button class="btn warn full" id="sog" style="margin-top:14px">Save</button>');
+  $('#sog').onclick = function () { closeSheet(); saveSo(r, 'Not complete', $('#son').value); };
+}
+function saveSo(r, s, note) {
+  toast('Saving…');
+  call('saveSignoff', r.id, s, note).then(function (x) {
+    r.done = s === 'Signed off'; r.fail = s === 'Not complete'; r.note = s === 'Not complete' ? note : ''; r.by = x.by; r.at = x.at;
+    store('c.signoff', S.data.signoff); toast(s ? s + ' · ' + r.teacher : 'Cleared'); if (S.tab === 'signoff') vSign();
+  }).catch(function (e) { toast(e.message); });
+}
+
+/* ---------- PASS ---------- */
+function vPass() {
+  load('pass', 'getPassStudents', function (d) {
+    var q = (S.f.pq || '').toLowerCase();
+    var list = d.students.filter(function (s) { return !q || (s.name + ' ' + s.cls).toLowerCase().indexOf(q) > -1; });
+    var by = {}; list.forEach(function (s) { (by[s.cls] = by[s.cls] || []).push(s); });
+    var h = '<input class="search" id="pq" placeholder="Search a student or class" value="' + esc(S.f.pq || '') + '">';
+    if (!d.students.length) h += '<div class="card empty">No PASS students for your classes.</div>';
+    Object.keys(by).sort().forEach(function (c) {
+      h += '<h3>' + esc(c) + ' · ' + by[c].length + '</h3>';
+      by[c].forEach(function (s) {
+        var last = s.date ? 'Last check-in ' + d8(s.date) : 'No check-in yet';
+        h += '<div class="card stu" data-sid="' + esc(s.id) + '"><div class="ini">' + esc(ini(s.name)) + '</div><div class="grow"><b>' + esc(s.name) + '</b><div class="meta">' + esc(last) + (s.areas.length ? ' · ' + esc(s.areas.slice(0, 2).join(', ')) : '') + '</div></div>' +
+          '<div class="dots">' + ['e', 'h', 'c', 'a'].map(function (k) { return '<i style="' + (s[k] ? 'background:' + RC[s[k]] : '') + '"></i>'; }).join('') + '</div></div>';
+      });
+    });
+    $('#main').innerHTML = h;
+    var pq = $('#pq'); pq.oninput = function () { S.f.pq = pq.value; clearTimeout(vPass.t); vPass.t = setTimeout(function () { vPass(); var x = $('#pq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }, 250); };
+    [].forEach.call(document.querySelectorAll('[data-sid]'), function (el) { el.onclick = function () { passSheet(d.students.filter(function (s) { return s.id === el.dataset.sid; })[0]); }; });
+  });
+}
+function passSheet(s) {
+  var v = { e: s.e || 0, h: s.h || 0, c: s.c || 0, a: s.a || 0 };
+  var h = '<h2>' + esc(s.name) + '</h2><div class="meta" style="margin-bottom:10px">' + esc(s.cls) + (s.ct ? ' · class teacher ' + esc(s.ct) : '') + '</div>';
+  if (s.areas.length) h += '<div class="meta" style="margin-bottom:6px">Focus: ' + esc(s.areas.join(', ')) + '</div>';
+  if (s.todo.length) h += '<div class="card" style="background:#F6F3FD;box-shadow:none"><div class="lbl" style="margin:0 0 4px">What to do</div>' + s.todo.map(function (t) { return '<div class="meta">• ' + esc(t) + '</div>'; }).join('') + '</div>';
+  RL.forEach(function (r) { h += '<div class="lbl">' + esc(r[1]) + '</div><div class="rate" data-r="' + r[0] + '">' + [1, 2, 3, 4].map(function (n) { return '<button data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>'; });
+  h += '<div class="lbl">Comment</div><textarea id="pn" placeholder="What did you notice this week?">' + esc(s.note || '') + '</textarea><button class="btn full" id="pg" style="margin-top:14px">Save check-in</button>';
+  if (s.hist && s.hist.length) h += '<h3>History</h3>' + s.hist.slice().reverse().map(function (x) { return '<div class="meta" style="margin-bottom:6px">' + esc(d8(x.d || x.date || '')) + ' · ' + [x.e, x.h, x.c, x.a].join(' / ') + (x.note ? ' · ' + esc(x.note) : '') + (x.by ? ' · ' + esc(x.by) : '') + '</div>'; }).join('');
+  sheet(h);
+  var paint = function () { [].forEach.call(document.querySelectorAll('.rate'), function (g) { var k = g.dataset.r; [].forEach.call(g.children, function (b) { var on = +b.dataset.n === v[k]; b.classList.toggle('on', on); b.style.background = on ? RC[v[k]] : ''; }); }); };
+  paint();
+  [].forEach.call(document.querySelectorAll('.rate button'), function (b) { b.onclick = function () { var k = b.parentNode.dataset.r, n = +b.dataset.n; v[k] = v[k] === n ? 0 : n; paint(); }; });
+  $('#pg').onclick = function () {
+    var btn = $('#pg'); btn.disabled = true; btn.textContent = 'Saving…';
+    var body = { e: v.e || '', h: v.h || '', c: v.c || '', a: v.a || '', note: $('#pn').value };
+    call('savePassCheckin', s.id, body).then(function (r) {
+      s.e = v.e; s.h = v.h; s.c = v.c; s.a = v.a; s.note = body.note; s.date = r.date; store('c.pass', S.data.pass);
+      closeSheet(); toast('Check-in saved for ' + first(s.name)); if (S.tab === 'pass') vPass();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Save check-in'; toast(e.message); });
+  };
+}
+
+/* ---------- more ---------- */
+function vMore() {
+  var u = S.user || {};
+  var h = '<div class="card row"><div class="av" style="width:52px;height:52px;font-size:18px;color:#fff">' + esc(ini(u.name)) + '</div><div class="grow"><b>' + esc(u.name) + '</b><div class="meta">' + esc(u.email) + ' · ' + esc(u.role) + '</div></div></div>';
+  h += '<h3>Morning brief</h3><div id="briefs">' + skel(2) + '</div>';
+  h += '<h3>Compass</h3><div class="menu"><a class="card" href="' + esc(WEB) + '" target="_blank" rel="noopener"><span>Open full Compass</span>›</a>' +
+    '<button class="card full" id="sync" style="text-align:left"><span>Refresh all data</span>↻</button>' +
+    '<button class="card full" id="out" style="text-align:left;color:var(--bad)"><span>Sign out of this phone</span></button></div>' +
+    '<div class="meta" style="justify-content:center;margin-top:18px">To change your password, use Compass on a laptop.</div>';
+  $('#main').innerHTML = h;
+  $('#out').onclick = function () { if (confirm('Sign out of Compass on this phone?')) signOut(false); };
+  $('#sync').onclick = function () { S.data = {}; ['tasks', 'signoff', 'pass', 'briefs'].forEach(function (k) { store('c.' + k, null); }); toast('Refreshing…'); go('home'); };
+  cached('briefs', 'getBriefs').then(function (b) {
+    var el = $('#briefs'); if (!el) return;
+    el.innerHTML = b.length ? b.slice(0, 5).map(function (x) { return '<a class="card row" href="' + esc(x.url) + '" target="_blank" rel="noopener"><div class="grow"><b>' + esc(x.name) + '</b><div class="meta">' + esc(d8(x.date, true)) + '</div></div><span class="pill blue">PDF</span></a>'; }).join('') : '<div class="card empty">No briefs yet.</div>';
+  }).catch(function (e) { var el = $('#briefs'); if (el) el.innerHTML = errBox(e); });
+}
+
+/* ---------- bottom sheet ---------- */
+function sheet(html) {
+  closeSheet();
+  var el = document.createElement('div'); el.className = 'sheet'; el.id = 'sheet';
+  el.innerHTML = '<div class="in"><div class="grab"></div>' + html + '</div>';
+  el.onclick = function (e) { if (e.target === el) closeSheet(); };
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+}
+function closeSheet() { var s = $('#sheet'); if (s) s.remove(); document.body.style.overflow = ''; }
+
+/* ---------- start ---------- */
+window.addEventListener('online', function () { if (S.user) shell(); });
+window.addEventListener('offline', function () { if (S.user) shell(); });
+S.key = store('key'); S.user = store('user'); S.pass = store('pass');
+if (S.key && S.user) { shell(); resume().catch(function (e) { if (/SESSION/.test(e.message)) signOut(true); }); }
+else drawLogin();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
